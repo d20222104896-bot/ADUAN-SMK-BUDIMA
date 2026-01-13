@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Kiosk Aduan Murid | SMK Budiman</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+/* 100% CSS ASAL ANDA - TIDAK DIUBAH */
+:root{--primary:#1e3a8a;--accent:#facc15;--danger:#ef4444;--bg:#f8fafc;--card-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Poppins', sans-serif;background-color: var(--bg); color:#334155;}
+
+header{background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color:#fff;padding:25px;display:flex;align-items:center;gap:20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-bottom: 5px solid var(--accent);}
+header img{width:75px;height:75px; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2)); object-fit: contain; background: white; border-radius: 50%; padding: 5px;}
+header h1{margin:0;font-size:24px;line-height:1.2; letter-spacing: 0.5px;}
+
+.wrap{max-width:1300px;margin:40px auto; background: transparent;}
+.page{display:none;padding:10px;animation:fadeIn .6s ease}
+.page.active{display:block}
+
+.card{background:#ffffff;border-radius:20px;padding:30px;border:1px solid #e2e8f0; box-shadow: var(--card-shadow); margin-bottom:30px; position: relative; overflow: hidden;}
+.card::before {content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--primary);}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+
+label{font-weight:600;display:block;margin-top:15px; color: var(--primary); font-size: 14px;}
+input,select,textarea{width:100%;padding:14px;margin-top:8px;border-radius:12px;border:2px solid #e2e8f0; background: #fdfdfd; transition: 0.3s;}
+input:focus{border-color: var(--primary); outline: none; background: #fff;}
+
+.btn{border:none;border-radius:12px;padding:14px 25px;background:var(--primary);color:#fff;cursor:pointer;transition:.3s;font-size:15px; font-weight: 600; box-shadow: 0 4px 6px rgba(30,58,138,0.2);}
+.btn:hover{transform:translateY(-2px); box-shadow: 0 6px 12px rgba(30,58,138,0.3);}
+.btn.good{background:#10b981; box-shadow: 0 4px 6px rgba(16,185,129,0.2);}
+.btn.danger{background:var(--danger);}
+
+/* TAMBAHAN STYLING SOS & PRIVACY */
+.btn-sos { background: #dc2626; color: white; padding: 15px; border-radius: 12px; font-weight: bold; width: 100%; border: none; cursor: pointer; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3); }
+.privacy-note { font-size: 11px; color: #64748b; margin-top: 20px; font-style: italic; border-left: 3px solid #10b981; padding-left: 10px; }
+
+.hero{background: linear-gradient(rgba(30,58,138,0.8), rgba(30,58,138,0.8)), url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=80'); background-size: cover; padding:80px 40px;border-radius:24px;color:#fff;text-align:center; margin-bottom: 40px;}
+.hero h2{font-size:42px;margin-bottom:15px; font-weight: 700;}
+.hero p{font-size:18px;opacity:.95; max-width: 700px; margin: 0 auto;}
+
+.kpi{background: #fff; padding:30px;border-radius:20px; border-bottom: 4px solid var(--primary); box-shadow: var(--card-shadow); text-align: center;}
+.kpi b{color: var(--primary); font-size: 32px;}
+
+table{width:100%;border-collapse:collapse; background: #fff; border-radius: 12px; overflow: hidden;}
+th{background:#1e3a8a;color:#fff; padding:18px; font-size: 14px; letter-spacing: 0.5px;}
+td{padding:15px;border-bottom: 1px solid #f1f5f9; font-size: 14px;}
+
+.statusDropdown option[value="Masih Dalam Proses"]{background-color:#facc15;color:#000}
+.statusDropdown option[value="Belum Diambil"]{background-color:#ef4444;color:#fff}
+.statusDropdown option[value="Sudah Ambil"]{background-color:#22c55e;color:#fff}
+
+.mood-box { display: flex; gap: 10px; margin: 10px 0; justify-content: space-around; }
+.mood-btn { font-size: 28px; cursor: pointer; padding: 10px; border-radius: 12px; border: 2px solid transparent; transition: 0.2s; }
+.mood-btn.active { background: rgba(30,58,138,0.1); border-color: var(--primary); transform: scale(1.1); }
+.breathe-circle { width: 100px; height: 100px; background: rgba(30,58,138,0.2); border-radius: 50%; margin: 15px auto; animation: breathe 4s infinite ease-in-out; display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: bold; font-size: 12px; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.4); } }
+.urgent-blink { animation: blink 1s infinite; color: #ef4444; font-weight: bold; font-size: 11px; display: block; }
+@keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.2; } }
+
+.teacher-header-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 25px; }
+.teacher-profile-section { display: flex; align-items: center; gap: 20px; background: #fff; padding: 20px; border-radius: 15px; border: 1px solid #e2e8f0; flex: 2; }
+.teacher-img-container { width: 100px; height: 100px; border-radius: 50%; overflow: hidden; border: 4px solid var(--accent); position: relative; background: #eee; flex-shrink: 0;}
+.teacher-img-container img { width: 100%; height: 100%; object-fit: cover; }
+.upload-label { font-size: 11px; background: var(--primary); color: #fff; padding: 4px 8px; border-radius: 4px; cursor: pointer; display: inline-block; margin-top: 5px;}
+
+.clock-section { text-align: right; background: #fff; padding: 15px; border-radius: 15px; box-shadow: var(--card-shadow); min-width: 220px; border-right: 5px solid var(--primary); }
+#liveClock { font-size: 24px; font-weight: 700; color: var(--primary); margin: 0; }
+#liveDate { font-size: 14px; color: #64748b; margin: 0; }
+
+.school-info-card { background: #fffbeb; border-left: 4px solid #facc15; padding: 15px; border-radius: 12px; position: relative; animation: slideIn 0.5s ease; }
+.school-info-card h4 { margin: 0 0 5px 0; font-size: 14px; color: #92400e; display: flex; align-items: center; gap: 8px; }
+.school-info-card p { margin: 0; font-size: 12px; color: #b45309; line-height: 1.4; }
+.notif-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 10px; }
+
+#subKategoriSection, #bahagianSesi { display: none; }
+@keyframes fadeIn{from{opacity:0; transform: translateY(10px);}to{opacity:1; transform: translateY(0);}}
+@keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ========== PERUBAHAN BARU ========== */
+
+/* 1. SUSUNAN BUTANG SOS & BANTUAN EMOSI */
+.sos-emosi-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-radius: 16px;
+    border: 2px solid #bae6fd;
+}
+
+.sos-emosi-section h4 {
+    color: #1e3a8a;
+    margin: 0 0 15px 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.emergency-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.btn-sos-new {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: white;
+    padding: 16px;
+    border-radius: 12px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+    transition: all 0.3s;
+    font-size: 15px;
+}
+
+.btn-sos-new:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.6);
+}
+
+.btn-emosi-new {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    color: white;
+    padding: 16px;
+    border-radius: 12px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+    transition: all 0.3s;
+    font-size: 15px;
+}
+
+.btn-emosi-new:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+}
+
+/* 2. KAMERA YANG LEBIH MUDAH */
+.camera-section {
+    position: relative;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.camera-view {
+    width: 100%;
+    height: 240px;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    border: 3px solid #e2e8f0;
+    position: relative;
+}
+
+#video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.camera-status {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(30, 58, 138, 0.9);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.camera-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.btn-capture {
+    background: #10b981;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.btn-capture:hover {
+    background: #059669;
+    transform: translateY(-2px);
+}
+
+.capture-preview {
+    display: none;
+    margin-top: 20px;
+    text-align: center;
+    animation: fadeIn 0.5s ease;
+}
+
+.preview-box {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.preview-image {
+    width: 200px;
+    height: 150px;
+    border-radius: 10px;
+    border: 3px solid #10b981;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.preview-badge {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background: #10b981;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.capture-success {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* 3. MODAL UNTUK VIEW GAMBAR PELAJAR */
+.image-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-image {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.btn-close-modal {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Status Indicator */
+.face-status {
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.status-success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+/* 4. TAB ICON & FAVICON */
+.tab-controls {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 1000;
+    display: flex;
+    gap: 5px;
+}
+
+.tab-btn {
+    background: rgba(30, 58, 138, 0.8);
+    color: white;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.3s;
+    backdrop-filter: blur(5px);
+}
+
+.tab-btn:hover {
+    background: rgba(30, 58, 138, 1);
+    transform: scale(1.1);
+}
+
+/* Loading Screen */
+.loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s ease;
+}
+
+.loading-logo {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+    background: white;
+    border-radius: 50%;
+    padding: 15px;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.loading-text {
+    color: white;
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+/* Responsive untuk mobile */
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    
+    header {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px;
+    }
+    
+    header h1 {
+        font-size: 20px;
+    }
+    
+    .teacher-header-flex {
+        flex-direction: column;
+    }
+    
+    .clock-section {
+        text-align: center;
+    }
+    
+    .tab-controls {
+        top: 5px;
+        right: 5px;
+    }
+    
+    .tab-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .tab-controls,
+    .loading-screen,
+    .btn-close-modal,
+    button {
+        display: none !important;
+    }
+    
+    .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+}
+
+/* ========== STYLE BARU UNTUK HOMEPAGE TANPA SCROLL ========== */
+#login.page.active {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 140px);
+}
+
+.homepage-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    margin-top: 20px;
+    align-items: stretch;
+}
+
+.unit-container {
+    flex: 1;
+    min-width: 300px;
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    border-left: 5px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.unit-content {
+    text-align: left;
+}
+
+.unit-title {
+    color: var(--primary);
+    margin: 0 0 15px 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.unit-subtitle {
+    color: #64748b;
+    font-size: 16px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.unit-highlight {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin: 15px 0;
+    display: inline-block;
+    font-size: 14px;
+}
+
+.unit-features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border-left: 3px solid var(--primary);
+}
+
+.feature-icon {
+    color: var(--primary);
+    font-size: 18px;
+}
+
+.feature-text {
+    font-size: 13px;
+    color: #334155;
+    font-weight: 500;
+}
+
+.login-card-container {
+    flex: 1;
+    min-width: 300px;
+    display: flex;
+    align-items: center;
+}
+
+.login-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 30px;
+    border: 1px solid #e2e8f0;
+    box-shadow: var(--card-shadow);
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: var(--primary);
+}
+
+/* GAMBAR GURU KAUNSELING YANG BARU */
+.guru-kaunseling-img {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.guru-kaunseling-img img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive untuk homepage */
+@media (max-width: 992px) {
+    .homepage-layout {
+        flex-direction: column;
+    }
+    
+    .unit-container, .login-card-container {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .unit-title {
+        font-size: 24px;
+    }
+    
+    .unit-subtitle {
+        font-size: 14px;
+    }
+    
+    .unit-features {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Hero section untuk halaman utama */
+.hero-compact {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    padding: 40px 30px;
+    border-radius: 20px;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.hero-compact h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.hero-compact p {
+    font-size: 16px;
+    opacity: 0.95;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+/* Tambahan untuk elakkan scroll pada halaman utama */
+body.no-scroll {
+    overflow: hidden;
+}
+
+#login.page {
+    overflow: visible;
+}
+</style>
+</head>
+<body>
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen">
+    <img src="https://png.pngtree.com/png-vector/20230901/ourmid/pngtree-primary-school-logo-design-vector-png-image_9991416.png" 
+         alt="Logo SMK Budiman" class="loading-logo">
+    <div class="loading-text">Memuatkan Kiosk Aduan Murid SMK Budiman...</div>
+</div>
+
+<!-- Tab Controls -->
+<div class="tab-controls">
+    <button class="tab-btn" onclick="openInNewTab()" title="Buka dalam Tab Baru">↗️</button>
+    <button class="tab-btn" onclick="reloadPage()" title="Refresh Halaman">↻</button>
+</div>
+
+<!-- Header (CODING ASAL) -->
+<header>
+<img src="https://png.pngtree.com/png-vector/20230901/ourmid/pngtree-primary-school-logo-design-vector-png-image_9991416.png" 
+     alt="Logo SMK Budiman">
+<h1>Kiosk Aduan & Kesejahteraan Murid(SEADIP)<br><span style="font-size:16px; font-weight: 400; opacity: 0.9;">Portal Rasmi SMK Budiman</span></h1>
+<button onclick="show('guruLogin')" style="margin-left:auto;background:#fff;color:#1e3a8a;border:none;padding:10px 20px;border-radius:999px;cursor:pointer;font-weight:600;">Login Guru</button>
+</header>
+
+<div class="wrap">
+    <!-- Halaman Login (DIUBAH MENGIKUT PERMINTAAN) -->
+    <div id="login" class="page active">
+        <div class="hero-compact">
+            <h2>Selamat Datang</h2>
+            <p>Platform digital untuk aduan, bantuan emosi, dan perkhidmatan kaunseling murid SMK Budiman.</p>
+        </div>
+        
+        <div class="homepage-layout">
+            <!-- Gambar & Teks Unit Bimbingan dan Kaunseling di sebelah kiri -->
+            <div class="unit-container">
+                <div class="unit-content">
+                    <h3 class="unit-title">Guru Kaunseling SMK Budiman</h3>
+                    
+                    <div class="guru-kaunseling-img">
+                        <img src="https://img.sanishtech.com/u/a8e13e71a38e15d3d61f2caf1e29337f.png" 
+                             alt="Guru Kaunseling SMK Budiman">
+                    </div>
+                    
+                    <p class="unit-subtitle">
+                        Memberi perkhidmatan bimbingan dan kaunseling yang komprehensif untuk kesejahteraan mental 
+                        dan emosi murid SMK Budiman. Ruang selamat untuk anda meluahkan perasaan dan mendapatkan bantuan.
+                    </p>
+                    
+                    <div class="unit-highlight">
+                        <i data-lucide="shield"></i> KAMI SEDIA MEMBANTU ANDA!
+                    </div>
+                    
+                    <div class="unit-features">
+                        <div class="feature-item">
+                            <div class="feature-icon">🔒</div>
+                            <div class="feature-text">Kerahsiaan Terjamin</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">💬</div>
+                            <div class="feature-text">Kaunseling Profesional</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">🤝</div>
+                            <div class="feature-text">Sokongan Emosi</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">🚨</div>
+                            <div class="feature-text">Bantuan Segera</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Kotak Login di sebelah kanan -->
+            <div class="login-card-container">
+                <div class="login-card">
+                    <h3 style="text-align: center; color: var(--primary); margin-bottom: 25px;">Login Murid</h3>
+                    
+                    <label>Nama Penuh Murid</label>
+                    <input id="sNama" placeholder="Contoh: Ahmad bin Ali">
+                    
+                    <label>Kelas</label>
+                    <input id="sKelas" placeholder="Contoh: 4 Gemilang">
+                    
+                    <button class="btn good" style="width: 100%; margin-top: 20px; padding: 16px;" onclick="loginStudent()">
+                        <i data-lucide="log-in"></i> Mula Sesi Aduan
+                    </button>
+                    
+                    <div class="privacy-note" style="margin-top: 15px;">
+                        <i data-lucide="lock"></i> Segala maklumat anda adalah rahsia dan dilindungi mengikut Akta Kaunselor 1998.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman-halaman lain (CODING ASAL TIDAK BERUBAH) -->
+    <div id="confidentiality" class="page">
+        <div class="card" style="max-width: 700px; margin: 0 auto; text-align: justify; line-height: 1.6;">
+            <h2 style="color: var(--primary); text-align: center; border-bottom: 2px solid #eee; padding-bottom: 10px;">PERSETUJUAN AKTA KERAHSIAAN</h2>
+            <p style="font-size: 14px; margin-top: 15px;">
+                Berdasarkan <strong>Akta Kaunselor 1998 (Akta 580)</strong> dan Kod Etika Kaunselor Malaysia, segala maklumat yang anda kongsikan di dalam kiosk ini adalah <strong>SULIT DAN DIRAHSIAKAN</strong>.
+            </p>
+            <p style="font-size: 14px; font-weight: 600; color: var(--primary);">Prinsip Kerahsiaan:</p>
+            <ul style="font-size: 13px; color: #444;">
+                <li>Segala aduan dan butiran emosi anda hanya boleh diakses oleh Guru Kaunseling yang anda pilih.</li>
+                <li>Identiti anda dilindungi dan tidak akan didedahkan kepada pihak ketiga tanpa kebenaran anda.</li>
+            </ul>
+            <p style="font-size: 14px; font-weight: 600; color: var(--danger);">Pengecualian Kerahsiaan:</p>
+            <p style="font-size: 13px; color: #444;">Kerahsiaan ini <strong>BOLEH TERBATAL</strong> sekiranya:</p>
+            <ul style="font-size: 13px; color: #444;">
+                <li>Maklumat menunjukkan risiko bahaya kepada diri anda (cth: mencederakan diri).</li>
+                <li>Maklumat menunjukkan risiko bahaya atau ancaman kepada orang lain.</li>
+            </ul>
+            <p style="font-size: 13px; font-style: italic; background: #f1f5f9; padding: 10px; border-radius: 8px;">
+                "Dengan menekan butang 'SAYA SETUJU', anda faham bahawa kiosk ini adalah ruang selamat untuk anda meluahkan masalah, dan anda bersedia untuk bekerjasama dengan guru kaunseling bagi tujuan kesejahteraan diri."
+            </p>
+            <button class="btn good" style="width: 100%; margin-top: 20px; font-size: 18px;" onclick="show('student')">SAYA SETUJU & TERUSKAN</button>
+            <button class="btn danger" style="width: 100%; margin-top: 10px; opacity: 0.7;" onclick="location.reload()">BATAL</button>
+        </div>
+    </div>
+
+    <div id="student" class="page">
+        <div class="grid">
+            <div class="card">
+                <h3>Langkah 1: Imbasan Wajah </h3>
+                
+                <div class="camera-section">
+                    <div class="camera-view">
+                        <video id="video" width="100%" style="border-radius:12px; background:#000; border: 3px solid #e2e8f0;" autoplay></video>
+                        <div class="camera-status">
+                            <i data-lucide="camera"></i> <span id="statusText">Kamera Sedia</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top:20px; display: flex; gap: 10px;">
+                        <button class="btn" style="flex:1" onclick="startCam()">Aktifkan Kamera</button>
+                        <button class="btn good" style="flex:1" onclick="capturePhoto()">Imbas Wajah</button>
+                    </div>
+                    
+                    <div id="faceStatus" class="face-status status-pending">
+                        <i data-lucide="clock"></i> Sila ambil gambar wajah
+                    </div>
+                    
+                    <div class="capture-preview" id="capturePreview">
+                        <div class="preview-box">
+                            <img id="previewImg" class="preview-image" alt="Wajah Anda">
+                            <div class="preview-badge">
+                                <i data-lucide="check-circle"></i> BERJAYA
+                            </div>
+                        </div>
+                        <div class="capture-success">
+                            <i data-lucide="check"></i> Wajah berjaya dirakam! Anda boleh teruskan ke Langkah 2.
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button class="btn" onclick="retakePhoto()" style="padding: 10px 20px; background: #f97316;">
+                                <i data-lucide="refresh-cw"></i> AMBIL SEMULA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sos-emosi-section">
+                    <h4><i data-lucide="shield-alert"></i> Pusat Sokongan & Bantuan</h4>
+                    
+                    <div class="emergency-buttons">
+                        <button class="btn-sos-new" onclick="hantarNotifikasiSOS()">
+                            <i data-lucide="alert-triangle"></i> SOS KECEMASAN / BANTUAN SEGERA
+                        </button>
+                        
+                        <button class="btn-emosi-new" onclick="startBreathe()">
+                            <i data-lucide="heart"></i> ZON TENANG (BANTUAN EMOSI)
+                        </button>
+                    </div>
+
+                    <hr style="margin:25px 0; border:0; border-top:1px solid #eee;">
+                    <div style="text-align:center;">
+                        <div id="breatheArea" style="display:none;">
+                            <div class="breathe-circle" id="breatheText">Tarik Nafas...</div>
+                            <p style="font-size: 12px; color: var(--primary); margin-top: 10px; font-weight: 600;">
+                                INFO: Sila hembus dan sedut nafas secara perlahan selama 30 saat untuk ketenangan.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="color:#ef4444; font-size: 13px; margin-top: 20px; font-weight: 600;">⚠️ Salah guna sistem akan dikesan melalui CCTV sekolah.</p>
+            </div>
+
+            <div class="card">
+                <h3>Langkah 2: Maklumat Aduan</h3>
+                <label>Apa perasaan anda sekarang?</label>
+                <div class="mood-box">
+                    <div class="mood-btn" onclick="setMood('Sangat Sedih', this)">😢</div>
+                    <div class="mood-btn" onclick="setMood('Sedih', this)">😟</div>
+                    <div class="mood-btn" onclick="setMood('Neutral', this)" class="active">😐</div>
+                    <div class="mood-btn" onclick="setMood('Gembira', this)">😊</div>
+                    <div class="mood-btn" onclick="setMood('Hebat', this)">🤩</div>
+                </div>
+
+                <div class="grid" style="gap: 15px;">
+                    <div><label>Tarikh Kejadian</label><input type="date" id="tarikh"></div>
+                    <div><label>Masa Kejadian</label><input type="time" id="masa"></div>
+                </div>
+                
+                <label>Tingkatan</label><select id="tingkatan"><option>Tingkatan 1</option><option>Tingkatan 2</option><option>Tingkatan 3</option><option>Tingkatan 4</option><option>Tingkatan 5</option></select>
+                
+                <label>Kategori Aduan</label>
+                <select id="kategori" onchange="updateSubKategori()">
+                    <option value="">-- Pilih --</option>
+                    <option value="Buli">Buli</option>
+                    <option value="Disiplin">Disiplin</option>
+                    <option value="Tekanan Emosi">Tekanan Emosi</option>
+                    <option value="Akademik">Akademik</option>
+                    <option value="Kerjaya">Kerjaya</option>
+                </select>
+                <div id="subKategoriSection"><label>Sub-Kategori</label><select id="subKategori"></select></div>
+
+                <label>Tempat Kejadian</label><input id="tempat">
+
+                <label>Pilihan Guru Kaunseling</label>
+                <select id="guruPilihan">
+                    <option>Cik Nabilah Binti Mazli</option>
+                    <option>Cik Aini Sakinah Binti Johari</option>
+                    <option>En Rishikhesan A/L Muniandy</option>
+                    <option>Cik Aida Zafirah Binti Ahmad Kamal</option>
+                    <option>Cik Nur Aisha Binti Saifudin</option>
+                    <option>Cik Nur Syahrizah Binti Saifudin</option>
+                </select>
+
+                <label>Butiran Aduan <i data-lucide="mic" style="cursor:pointer; width:18px; color:#1e3a8a; float:right" onclick="startVoice()"></i></label>
+                <textarea id="aduan" placeholder="Gunakan mikrofon atau taip di sini..."></textarea>
+
+                <hr style="margin: 25px 0; border: 0; border-top: 1px solid #e2e8f0;">
+                <h4>Permohonan Sesi Kaunseling</h4>
+                <label>Perlukan perkhidmatan kaunseling?</label>
+                <select id="perluSesi" onchange="toggleSesiKaunseling()">
+                    <option value="Tidak">Tidak</option><option value="Ya">Ya</option>
+                </select>
+                <div id="bahagianSesi">
+                    <div class="grid" style="gap: 15px;">
+                        <div><label>Tarikh Sesi</label><input type="date" id="tarikhSesi"></div>
+                        <div><label>Masa Sesi</label><input type="time" id="masaSesi"></div>
+                    </div>
+                </div>
+
+                <div class="privacy-note">
+                    Segala maklumat yang anda hantar adalah <strong>SULIT</strong> dan hanya akan dibaca oleh Guru Kaunseling yang dipilih. Anda selamat di sini.
+                </div>
+
+                <button class="btn good" style="width:100%; margin-top:30px; font-size: 18px;" onclick="submitAduan()">HANTAR ADUAN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Guru Login - CODING ASAL -->
+    <div id="guruLogin" class="page">
+        <div class="card" style="max-width: 500px; margin: 0 auto;">
+            <h3 style="color: var(--primary); text-align: center;">Login Guru Kaunseling</h3>
+            <label>Username (Email)</label><input id="tId" placeholder="e.g: rishibavan7@gmail.com">
+            <label>Kata Laluan</label><input type="password" id="tPass" placeholder="Password">
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                <button class="btn" onclick="loginTeacher()">Masuk</button>
+                <button class="btn danger" onclick="show('login')">Kembali</button>
+            </div>
+            <p style="text-align:center; margin-top:15px;">
+                <a href="#" style="color:var(--danger); font-size:12px; text-decoration:none;" onclick="alert('Sila hubungi Admin ICT SMK Budiman untuk reset.')">Lupa Password?</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Halaman Teacher Dashboard - CODING ASAL -->
+    <div id="teacher" class="page">
+        <div class="wrap">
+            <div class="teacher-header-flex">
+                <div class="teacher-profile-section">
+                    <div class="teacher-img-container">
+                        <img id="profileDisplay" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profil">
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <h2 id="welcomeGreeting" style="color: var(--primary); margin:0;">Dashboard Guru Kaunseling</h2>
+                        <p style="margin: 5px 0; font-size: 14px; color: #64748b;">SMK Budiman • Unit Bimbingan & Kaunseling</p>
+                        <label for="uploadPic" class="upload-label">Tukar Gambar</label>
+                        <input type="file" id="uploadPic" style="display:none" accept="image/*" onchange="uploadTeacherPhoto(this)">
+                    </div>
+                </div>
+
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="clock-section">
+                        <p id="liveDate">Memuatkan tarikh...</p>
+                        <p id="liveClock">00:00:00</p>
+                    </div>
+                    <div class="school-info-card">
+                        <span class="notif-badge">INFO</span>
+                        <h4><i data-lucide="megaphone" style="width:16px"></i> Makluman Sekolah</h4>
+                        <p>Mesyuarat Unit Kaunseling Bil. 4/2026 pada hari Rabu. Sila lengkapkan laporan PDF.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: right; margin-bottom: 20px;">
+                <button class="btn danger" onclick="location.reload()">Log Keluar</button>
+            </div>
+
+            <div class="grid-3">
+                <div class="kpi">Aduan Untuk Saya<br><b id="kpiTotal">0</b></div>
+                <div class="kpi">Kategori Top<br><b id="kpiTop" style="font-size:20px">-</b></div>
+                <div class="kpi">Kemaskini Terakhir<br><b id="kpiLast" style="font-size:14px">-</b></div>
+            </div>
+
+            <div class="card">
+                <h3>Graf Statistik Murid (Mengikut Kategori)</h3>
+                <canvas id="chart" width="800" height="300" style="width:100%; border-radius: 12px;"></canvas>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                    <h3>Senarai Aduan Murid</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="searchInput" style="width: 250px; margin: 0; padding: 10px;" onkeyup="render()" placeholder="Cari Nama/Kategori...">
+                        <select id="urgencyFilter" onchange="render()" style="width: 180px; margin: 0; border: 2px solid #ef4444;">
+                            <option value="all">Semua Kes</option>
+                            <option value="urgent">⚠️ Kes Kritikal</option>
+                            <option value="normal">Kes Biasa</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr><th>Nama Murid</th><th>Ting.</th><th>Kategori</th><th>Tempat</th><th>Aduan</th><th>Wajah</th><th>Guru</th><th>Tindakan</th><th>Status</th><th>Padam</th></tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Permohonan Sesi Kaunseling</h3>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr><th>Nama Murid</th><th>Ting.</th><th>Perkhidmatan</th><th>Tarikh Sesi</th><th>Masa Sesi</th><th>Catatan Guru</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="tbodySesi"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:25px; text-align: right;">
+                    <button class="btn good" onclick="generatePDF()">Jana Laporan Rasmi (PDF)</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Catatan / Rumusan</h3>
+                <textarea id="komenGuru" placeholder="Tulis rumusan atau tindakan susulan di sini..."></textarea>
+                <div style="margin-top:15px; display: flex; gap: 10px;">
+                    <button class="btn" onclick="alert('Catatan Disimpan')">Simpan Catatan</button>
+                    <button class="btn good" onclick="alert('Catatan telah dihantar kepada e-Operasi ')">Hantar Catatan Ke e-Operasi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal untuk view gambar pelajar -->
+<div class="image-modal" id="imageModal">
+    <button class="btn-close-modal" onclick="closeImageModal()">×</button>
+    <img class="modal-image" id="modalImage" alt="Gambar Pelajar">
+</div>
+
+<!-- Success message - TIDAK BERUBAH -->
+<div id="success" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:1000">
+    <div style="background:#fff; color:var(--primary); padding:40px 60px; border-radius:24px; text-align:center; box-shadow: 0 20px 25px rgba(0,0,0,0.2);">
+        <div style="font-size: 60px; margin-bottom: 20px;">✅</div>
+        <h2>Terima Kasih!</h2>
+        <p style="font-size: 18px;">Aduan anda telah berjaya dihantar.</p>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// --- BAHAGIAN KECEMASAN (TIDAK BERUBAH) ---
+const TELEGRAM_TOKEN = '8317513195:AAEDwS7U6HkwUTCVXdQAvucOjJ4DJCF1jHA';
+const TELEGRAM_CHAT_ID = '-1003443641618';
+
+async function hantarNotifikasiSOS() {
+    const nama = document.getElementById('sNama').value || "Pelajar (Tanpa Nama)";
+    const kelas = document.getElementById('sKelas').value || "Kelas (Tiada)";
+    const lokasi = document.getElementById('tempat').value || "Bilik Kaunseling / Kiosk Utama";
+    
+    const mesej = `🚨 *KECEMASAN: BANTUAN SEGERA!* 🚨%0A%0A` +
+                  `*NAMA:* ${nama}%0A` +
+                  `*KELAS:* ${kelas}%0A` +
+                  `*LOKASI:* ${lokasi}%0A%0A` +
+                  `*PENTING:* Bantuan segera diperlukan! Pelajar ini memerlukan bantuan kecemasan. Semua Guru Kaunseling diminta ke lokasi kiosk dengan segera untuk membantu pelajar tersebut!`;
+
+    const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage?chat_id=${TELEGRAM_CHAT_ID}&text=${mesej}&parse_mode=Markdown`;
+
+    alert('Guru Kaunseling sedang dalam perjalanan ke lokasi.Mohon murid bertenang dan jangan pergi ke mana-mana dan tunggu di kiosk sahaja.');
+
+    try {
+        await fetch(url);
+    } catch (e) {
+        console.error("Gagal hantar notifikasi ke Telegram.");
+    }
+}
+// --- TAMAT BAHAGIAN KECEMASAN ---
+
+// ========== FUNGSI UNTUK TAB BARU & LOADING ==========
+function openInNewTab() {
+    window.open(window.location.href, '_blank');
+}
+
+function reloadPage() {
+    location.reload();
+}
+
+// Hide loading screen after page loads
+window.addEventListener('load', function() {
+    setTimeout(function() {
+        document.getElementById('loadingScreen').style.opacity = '0';
+        setTimeout(function() {
+            document.getElementById('loadingScreen').style.display = 'none';
+        }, 500);
+    }, 1000);
+});
+
+// Set favicon dynamically
+(function setFavicon() {
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/png';
+    link.href = 'https://png.pngtree.com/png-vector/20230901/ourmid/pngtree-primary-school-logo-design-vector-png-image_9991416.png';
+    document.head.appendChild(link);
+})();
+
+lucide.createIcons();
+
+// ========== BAHAGIAN KAMERA YANG MUDAH ==========
+let faceImg = null;
+let currentStudent = null;
+let selectedMood = "Neutral";
+let loggedInGuru = null;
+
+async function startCam() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { 
+                facingMode: 'user',
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            } 
+        });
+        
+        document.getElementById('video').srcObject = stream;
+        document.getElementById('statusText').textContent = 'Kamera Aktif';
+        document.getElementById('cameraStatus').style.background = 'rgba(16, 185, 129, 0.9)';
+        
+    } catch (err) {
+        console.error('Error accessing camera:', err);
+        document.getElementById('statusText').textContent = 'Kamera Tidak Tersedia';
+        document.getElementById('cameraStatus').style.background = 'rgba(239, 68, 68, 0.9)';
+        alert('Tidak dapat mengakses kamera. Sila beri kebenaran akses kamera.');
+    }
+}
+
+function capturePhoto() {
+    const video = document.getElementById('video');
+    if (!video.srcObject) {
+        alert('Sila aktifkan kamera dahulu!');
+        return;
+    }
+    
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 240;
+    
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, 320, 240);
+    
+    // Simpan gambar
+    faceImg = canvas.toDataURL('image/jpeg', 0.8);
+    
+    // Tunjukkan preview
+    document.getElementById('previewImg').src = faceImg;
+    document.getElementById('capturePreview').style.display = 'block';
+    
+    // Update status
+    document.getElementById('faceStatus').innerHTML = '<i data-lucide="check-circle"></i> Wajah berjaya dirakam';
+    document.getElementById('faceStatus').className = 'face-status status-success';
+    
+    // Konfetti celebration
+    confetti({
+        particleCount: 50,
+        spread: 70,
+        origin: { y: 0.6 }
+    });
+    
+    lucide.createIcons();
+}
+
+function retakePhoto() {
+    // Reset semua
+    document.getElementById('capturePreview').style.display = 'none';
+    document.getElementById('faceStatus').innerHTML = '<i data-lucide="clock"></i> Sila ambil gambar wajah';
+    document.getElementById('faceStatus').className = 'face-status status-pending';
+    faceImg = null;
+    
+    lucide.createIcons();
+}
+
+// ========== BAHAGIAN VIEW GAMBAR PELAJAR ==========
+function viewStudentImage(imageSrc) {
+    document.getElementById('modalImage').src = imageSrc;
+    document.getElementById('imageModal').style.display = 'flex';
+}
+
+function closeImageModal() {
+    document.getElementById('imageModal').style.display = 'none';
+}
+
+// ========== FUNGSI ASAL ANDA (TIDAK BERUBAH) ==========
+const teacherAccounts = [
+    { name: "En Rishikhesan A/L Muniandy", email: "rishibavan7@gmail.com", pass: "Rishi0604" },
+    { name: "Cik Nabilah Binti Mazli", email: "nabilah@smkbudiman.edu.my", pass: "nabilah123" },
+    { name: "Cik Aini Sakinah Binti Johari", email: "aini@smkbudiman.edu.my", pass: "aini123" },
+    { name: "Cik Aida Zafirah Binti Ahmad Kamal", email: "aida@smkbudiman.edu.my", pass: "aida123" },
+    { name: "Cik Nur Aisha Binti Saifudin", email: "aisha@smkbudiman.edu.my", pass: "aisha123" },
+    { name: "Cik Nur Syahrizah Binti Saifudin", email: "syahrizah@smkbudiman.edu.my", pass: "syah123" }
+];
+
+function updateClock() {
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    if(document.getElementById('liveDate')) {
+        document.getElementById('liveDate').innerText = now.toLocaleDateString('ms-MY', options);
+        document.getElementById('liveClock').innerText = now.toLocaleTimeString('ms-MY');
+    }
+}
+setInterval(updateClock, 1000);
+
+function loginTeacher() {
+    const email = document.getElementById('tId').value;
+    const pass = document.getElementById('tPass').value;
+    const user = teacherAccounts.find(u => u.email === email && u.pass === pass);
+    if(user) {
+        loggedInGuru = user;
+        document.getElementById('welcomeGreeting').innerText = `Selamat Datang, ${user.name}`;
+        const savedPic = localStorage.getItem('profilePic_' + user.email);
+        if(savedPic) { document.getElementById('profileDisplay').src = savedPic; }
+        show('teacher');
+        render();
+    } else { alert("ID atau Password salah!"); }
+}
+
+function uploadTeacherPhoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profileDisplay').src = e.target.result;
+            localStorage.setItem('profilePic_' + loggedInGuru.email, e.target.result);
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+const subData = {
+    'Buli': ['Buli Fizikal', 'Buli Lisan', 'Buli Siber', 'Buli Isyarat'],
+    'Disiplin': ['Ponteng Sekolah', 'Merokok/Vape', 'Gaduh', 'Vandalisme'],
+    'Tekanan Emosi': ['Keluarga', 'Kawan', 'Kesihatan Mental', 'Masalah Kewangan'],
+    'Akademik': ['Hilang Minat Belajar', 'Peperiksaan', 'Masalah Subjek'],
+    'Kerjaya': ['Hala Tuju Kerjaya', 'Pemilihan Aliran', 'Matlamat Hidup']
+};
+
+function updateSubKategori(){
+    const kat = document.getElementById('kategori').value;
+    const subSect = document.getElementById('subKategoriSection');
+    const subDropdown = document.getElementById('subKategori');
+    if(kat && subData[kat]){
+        subSect.style.display='block';
+        subDropdown.innerHTML = subData[kat].map(s=>`<option value="${s}">${s}</option>`).join('');
+    } else { subSect.style.display='none'; }
+}
+
+function startBreathe() {
+    const area = document.getElementById('breatheArea');
+    const text = document.getElementById('breatheText');
+    area.style.display = 'block';
+    let count = 0;
+    const timer = setInterval(() => {
+        count++;
+        text.innerText = (count % 4 === 0) ? "Hembus Nafas..." : "Tarik Nafas...";
+        if(count >= 15) { clearInterval(timer); area.style.display='none'; alert("Sesi tamat. Harap anda tenang."); }
+    }, 2000);
+}
+
+function show(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(p).classList.add('active');}
+
+/* LOGIN MURID DENGAN PERSETUJUAN AKTA */
+function loginStudent(){
+    if(!sNama.value||!sKelas.value){alert('Isi maklumat murid');return;}
+    currentStudent={nama:sNama.value,kelas:sKelas.value};
+    show('confidentiality'); // Pergi ke halaman akta dahulu
+}
+
+function submitAduan(){
+    if(!faceImg){ alert('Sila ambil gambar wajah (Langkah 1) terlebih dahulu.'); return; }
+    if(!kategori.value || !aduan.value || !tempat.value){ alert('Sila lengkapkan Kategori, Tempat dan Butiran Aduan.'); return; }
+    
+    const d={
+        nama:currentStudent.nama, kelas:currentStudent.kelas, tingkatan:tingkatan.value,
+        kategori:kategori.value + (subKategori.value?' ('+subKategori.value+')':''),
+        mood:selectedMood, aduan:aduan.value, face:faceImg, status:'Belum Diambil', statusCheckbox:false,
+        guru:guruPilihan.value, tempat:tempat.value, perkhidmatan:perluSesi.value,
+        tarikhSesi:tarikhSesi.value, masaSesi:masaSesi.value, masaHantar:new Date().toLocaleString(),
+        statusSesi: 'Belum Diambil'
+    };
+    const L=JSON.parse(localStorage.getItem('SeADiP'))||[];
+    L.push(d);
+    localStorage.setItem('SeADiP',JSON.stringify(L));
+    confetti({particleCount:150, spread:70, origin:{y:0.6}});
+    success.style.display='flex';
+    setTimeout(()=>location.reload(),2500);
+}
+
+function render(){
+    const L=JSON.parse(localStorage.getItem('SeADiP'))||[];
+    const filterVal = document.getElementById('urgencyFilter').value;
+    const searchVal = document.getElementById('searchInput').value.toUpperCase();
+    const filtered = L.filter(x => x.guru === loggedInGuru.name); 
+    
+    tbody.innerHTML=''; tbodySesi.innerHTML='';
+    const count={};
+
+    filtered.forEach((x) => {
+        const originalIndex = L.findIndex(item => item.masaHantar === x.masaHantar);
+        const criticalWords = ["pukul", "bunuh", "mati", "gaduh", "vape", "dera", "buli"];
+        const isUrgent = criticalWords.some(w => x.aduan.toLowerCase().includes(w));
+
+        if (filterVal === 'urgent' && !isUrgent) return;
+        if (filterVal === 'normal' && isUrgent) return;
+        if (searchVal && !(x.nama.toUpperCase().includes(searchVal) || x.kategori.toUpperCase().includes(searchVal))) return;
+
+        count[x.kategori.split(' (')[0]] = (count[x.kategori.split(' (')[0]] || 0) + 1;
+        
+        const bg = isUrgent ? 'background:#fff1f2' : '';
+        const tag = isUrgent ? '<span class="urgent-blink">⚠️ KES KRITIKAL</span>' : '';
+        const tindakanText = x.statusCheckbox ? 'Sudah Diambil' : 'Belum Diambil';
+
+        // TAMBAHAN: onClick untuk view gambar
+        tbody.innerHTML+=`<tr style="${bg}">
+            <td><b>${x.nama}</b><br>${tag}</td><td>${x.tingkatan}</td><td>${x.kategori}<br><small>Mood: ${x.mood}</small></td>
+            <td>${x.tempat}</td><td style="font-size:12px; max-width:150px;">${x.aduan}</td>
+            <td><img src='${x.face}' width='50' style="border-radius:5px; cursor:pointer;" onclick="viewStudentImage('${x.face}')" title="Klik untuk lihat besar"></td>
+            <td>${x.guru}</td><td><input type='checkbox' ${x.statusCheckbox?'checked':''} onchange='updateTindakan(${originalIndex},this)'></td>
+            <td><span style="color:${x.statusCheckbox?'#059669':'#dc2626'}; font-weight:bold">${tindakanText}</span></td>
+            <td><button class='btn danger' style="padding:5px 10px" onclick='del(${originalIndex})'>X</button></td>
+        </tr>`;
+
+        if(x.perkhidmatan==='Ya'){
+            tbodySesi.innerHTML+=`<tr>
+                <td>${x.nama}</td><td>${x.tingkatan}</td><td>Sesi Kaunseling</td>
+                <td>${x.tarikhSesi}</td><td>${x.masaSesi}</td>
+                <td><textarea onchange='updateCatatan(${originalIndex},this)'>${x.catatan||''}</textarea></td>
+                <td><select class="statusDropdown" onchange="updateStatusSesi(${originalIndex},this)">
+                    <option value="Belum Diambil" ${x.statusSesi==='Belum Diambil'?'selected':''}>Belum Diambil</option>
+                    <option value="Masih Dalam Proses" ${x.statusSesi==='Masih Dalam Proses'?'selected':''}>Dalam Proses</option>
+                    <option value="Sudah Ambil" ${x.statusSesi==='Sudah Ambil'?'selected':''}>Selesai</option>
+                </select></td>
+            </tr>`;
+        }
+    });
+
+    kpiTotal.innerText = filtered.length;
+    kpiLast.innerText = filtered.length > 0 ? filtered[filtered.length-1].masaHantar : '-';
+    kpiTop.innerText = Object.entries(count).sort((a,b)=>b[1]-a[1])[0]?.[0]||'-';
+    drawGraph(count);
+}
+
+function updateTindakan(i,el){const L=JSON.parse(localStorage.getItem('SeADiP')); L[i].statusCheckbox=el.checked; L[i].status=el.checked?'Sudah Diambil':'Belum Diambil'; localStorage.setItem('SeADiP',JSON.stringify(L)); render();}
+function updateCatatan(i,el){const L=JSON.parse(localStorage.getItem('SeADiP')); L[i].catatan=el.value; localStorage.setItem('SeADiP',JSON.stringify(L));}
+function updateStatusSesi(i,el){const L=JSON.parse(localStorage.getItem('SeADiP')); L[i].statusSesi=el.value; localStorage.setItem('SeADiP',JSON.stringify(L)); render();}
+function del(i){if(confirm('Padam rekod?')){const L=JSON.parse(localStorage.getItem('SeADiP')); L.splice(i,1); localStorage.setItem('SeADiP',JSON.stringify(L)); render();}}
+
+function drawGraph(count){
+    const c=document.getElementById('chart'); const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+    const keys=Object.keys(count); const vals=Object.values(count); const colors=['#1e3a8a','#22c55e','#f97316','#ef4444','#a855f7'];
+    if(keys.length === 0) return;
+    keys.forEach((k,i)=>{
+        const bw=70; const maxVal = Math.max(...vals) || 1; const h=(vals[i]/maxVal)*200;
+        ctx.fillStyle=colors[i%colors.length]; ctx.fillRect(80+i*(bw+40),250-h,bw,h);
+        ctx.fillStyle='#000'; ctx.font="bold 12px Arial"; ctx.fillText(k, 80+i*(bw+40), 270);
+        ctx.fillText(vals[i], 80+i*(bw+40)+25, 250-h-10);
+    });
+}
+
+function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const L = JSON.parse(localStorage.getItem('SeADiP')) || [];
+    const filtered = L.filter(x => x.guru === loggedInGuru.name);
+    
+    if (filtered.length === 0) {
+        alert("Tiada data aduan untuk dijana.");
+        return;
+    }
+
+    doc.setFillColor(30, 58, 138); 
+    doc.rect(0, 0, 210, 45, 'F');
+    
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.text("SMK BUDIMAN (UNIT BIMBINGAN DAN KAUNSELING)", 105, 18, { align: "center" });
+    
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text("Jalan Sekolah, 35900 Tanjong Malim, Perak Darul Ridzuan", 105, 25, { align: "center" });
+    doc.text("Tel: 05-1234567 | Laman Web: www.smkbudiman.edu.my", 105, 30, { align: "center" });
+    
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("LAPORAN PERINCIAN KES & KESEJAHTERAAN MURID", 105, 40, { align: "center" });
+
+    doc.setTextColor(0);
+    doc.setFontSize(10);
+    doc.text(`GURU BERTUGAS : ${loggedInGuru.name.toUpperCase()}`, 15, 55);
+    doc.text(`TARIKH CETAKAN     : ${new Date().toLocaleString('ms-MY')}`, 15, 62);
+    doc.setLineWidth(0.5);
+    doc.line(15, 65, 195, 65);
+
+    let y = 75;
+
+    filtered.forEach((x, index) => {
+        if (y > 210) { doc.addPage(); y = 20; }
+        doc.setDrawColor(200);
+        doc.setFillColor(248, 250, 252);
+        doc.roundedRect(15, y, 180, 75, 2, 2, 'FD');
+
+        if (x.face) {
+            try {
+                doc.addImage(x.face, 'JPEG', 160, y + 5, 30, 30);
+                doc.setFontSize(8);
+                doc.text("BUKTI WAJAH", 175, y + 38, { align: "center" });
+            } catch (e) { console.error("Gagal muat gambar"); }
+        }
+
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(30, 58, 138);
+        doc.text(`REKOD #${index + 1}: ${x.nama.toUpperCase()}`, 20, y + 10);
+        
+        doc.setFontSize(9);
+        doc.setTextColor(0);
+        doc.setFont("helvetica", "normal");
+        doc.text(`Tingkatan      : ${x.tingkatan}`, 20, y + 18);
+        doc.text(`Kategori Kes : ${x.kategori}`, 20, y + 24);
+        doc.text(`Lokasi Kes     : ${x.tempat}`, 20, y + 30);
+        doc.text(`Tahap Emosi : ${x.mood}`, 20, y + 36);
+        doc.text(`Masa Hantar : ${x.masaHantar}`, 20, y + 42);
+
+        doc.setFont("helvetica", "bold");
+        doc.text("PERINCIAN ADUAN:", 20, y + 50);
+        doc.setFont("helvetica", "italic");
+        doc.setTextColor(70);
+        const splitAduan = doc.splitTextToSize(x.aduan || "Tiada butiran teks.", 170);
+        doc.text(splitAduan, 20, y + 55);
+
+        if (x.perkhidmatan === "Ya") {
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(239, 68, 68);
+            doc.text(`[ TINDAKAN: SESI KAUNSELING PADA ${x.tarikhSesi} | ${x.masaSesi} ]`, 20, y + 68);
+        } else {
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(5, 150, 105);
+            doc.text("[ STATUS: ADUAN DALAM PERHATIAN SAHAJA ]", 20, y + 68);
+        }
+        y += 85;
+    });
+
+    if (y > 230) { doc.addPage(); y = 30; }
+    y += 20;
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(0);
+    doc.text("Disediakan Oleh,", 15, y);
+    doc.text("Disahkan Oleh ,", 130, y);
+    
+    y += 15;
+    doc.setDrawColor(30, 58, 138);
+    doc.setLineWidth(0.8);
+    doc.rect(15, y, 50, 20); 
+    doc.setFontSize(7);
+    doc.text("DITANDATANGANI", 40, y + 7, { align: "center" });
+    doc.text("SECARA DIGITAL", 40, y + 12, { align: "center" });
+    doc.text(`ID: ${loggedInGuru.email.split('@')[0]}`, 40, y + 17, { align: "center" });
+
+    doc.rect(130, y, 60, 20);
+    doc.text("PENGESAHAN RASMI", 160, y + 10, { align: "center" });
+
+    y += 28;
+    doc.setFontSize(10);
+    doc.text(loggedInGuru.name, 15, y);
+    doc.text("DR. NURUL 'AIN BINTI MOHD DAUD", 130, y);
+    
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.text("Guru Kaunseling SMK Budiman", 15, y + 5);
+    doc.text("Pengetua Cemerlang SMK Budiman", 130, y + 5);
+
+    doc.setFontSize(7);
+    doc.setTextColor(150);
+    doc.text("Nota: Dokumen ini dijana secara automatik oleh Kiosk Aduan SeADiP. Segala maklumat adalah sulit dan rahsia.", 105, 285, { align: "center" });
+
+    const fileName = `LAPORAN_RASMI_${loggedInGuru.name.replace(/\s+/g, '_')}_${new Date().getTime()}.pdf`;
+    doc.save(fileName);
+}
+
+function setMood(m,el){ selectedMood=m; document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+function startVoice(){ const r=new (window.SpeechRecognition||window.webkitSpeechRecognition)(); r.lang='ms-MY'; r.onresult=(e)=>{document.getElementById('aduan').value+=e.results[0][0].transcript}; r.start(); }
+function toggleSesiKaunseling(){ document.getElementById('bahagianSesi').style.display=(perluSesi.value==='Ya')?'block':'none'; }
+</script>
+</body>
+</html>
